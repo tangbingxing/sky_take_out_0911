@@ -1,7 +1,10 @@
 package com.sky.service;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.result.PageResult;
+import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 
@@ -21,4 +24,12 @@ public interface OrderService {
      * @param outTradeNo
      */
     void paySuccess(String outTradeNo);
+
+    PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    OrderDetailVO orderDetail(long id);
+
+    void cancel(long id);
+
+    void repetition(long id);
 }

@@ -1,7 +1,10 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.*;
@@ -9,8 +12,10 @@ import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.exception.UserNotLoginException;
 import com.sky.mapper.*;
+import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
+import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -169,5 +175,80 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+    }
+
+    @Override
+    public PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
+        final Page<Object> objects = PageHelper.startPage(
+                ordersPageQueryDTO.getPage(),
+                ordersPageQueryDTO.getPageSize(), "order_time desc");
+
+        List<OrderDetailVO> orderDetailVOList = new ArrayList<>();
+        final Orders ordersSelect = Orders.builder().status(ordersPageQueryDTO.getStatus()).build();
+        List<Orders> ordersList = orderMapper.select(ordersSelect);
+
+        for (Orders orders : ordersList) {
+
+            List<OrderDetail> orderDetails = orderDetailMapper
+                    .selectByOrderId(orders.getId());
+
+            OrderDetailVO orderDetailVO = OrderDetailVO.builder()
+                    .orderDetailList(orderDetails)
+                    .build();
+            BeanUtils.copyProperties(orders, orderDetailVO);
+            orderDetailVOList.add(orderDetailVO);
+        }
+
+        final PageResult build = PageResult.builder()
+                .total(objects.getTotal())
+                .records(orderDetailVOList)
+                .build();
+        return build;
+    }
+
+    @Override
+    public OrderDetailVO orderDetail(long id) {
+        final Orders orders = orderMapper.selectById(id);
+        List<OrderDetail> orderDetails = orderDetailMapper.selectByOrderId(id);
+        OrderDetailVO orderDetailVO = OrderDetailVO.builder()
+                .orderDetailList(orderDetails).build();
+        BeanUtils.copyProperties(orders, orderDetailVO);
+        return orderDetailVO;
+    }
+
+    @Override
+    public void cancel(long id) {
+        //取消订单,更改订单状态
+        final Orders orders = orderMapper.selectById(id);
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelTime(LocalDateTime.now());
+        orderMapper.update(orders);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void repetition(long id) {
+        //订单 更改初始状态后 再插入一份相同的数据?
+        //订单详情也再添加一份相同的数据?
+        final Orders orders = orderMapper.selectById(id);
+        orders.setStatus(Orders.PENDING_PAYMENT);
+        orders.setOrderTime(LocalDateTime.now());
+        orders.setNumber(getOrderNumber());
+        orderMapper.insert(orders);
+
+        final List<OrderDetail> orderDetails = orderDetailMapper.selectByOrderId(id);
+        for (OrderDetail orderDetail : orderDetails) {
+            orderDetail.setOrderId(orders.getId());
+            orderDetailMapper.insert(orderDetail);
+        }
+    }
+    /**
+     * 生成订单号
+     *
+     * @return
+     */
+    private String getOrderNumber() {
+        final String[] split = UUID.randomUUID().toString().split("-");
+        return split[0];
     }
 }

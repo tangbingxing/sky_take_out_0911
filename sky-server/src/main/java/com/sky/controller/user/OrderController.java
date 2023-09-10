@@ -1,9 +1,12 @@
 package com.sky.controller.user;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
+import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import io.swagger.annotations.Api;
@@ -48,4 +51,28 @@ public class OrderController {
         return Result.success(orderPaymentVO);
     }
 
+    @GetMapping("/historyOrders")
+    @ApiOperation("历史订单查询")
+    public Result<PageResult> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO){
+        PageResult pageResult = orderService.historyOrders(ordersPageQueryDTO);
+        return Result.success(pageResult);
+    }
+    @ApiOperation("查询订单详情")
+    @GetMapping("/orderDetail/{id}")
+    public Result<OrderDetailVO> orderDetail(@PathVariable long id) {
+        OrderDetailVO orderDetailVO = orderService.orderDetail(id);
+        return Result.success(orderDetailVO);
+    }
+    @PutMapping("/cancel/{id}")
+    @ApiOperation("取消订单")
+    public Result<String> cancel(@PathVariable long id){
+        orderService.cancel(id);
+        return Result.success();
+    }
+    @ApiOperation("再来一单")
+    @PostMapping("/repetition/{id}")
+    public Result<String> repetition(@PathVariable long id){
+        orderService.repetition(id);
+        return Result.success();
+    }
 }

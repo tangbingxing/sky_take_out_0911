@@ -5,6 +5,8 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 public interface OrderMapper {
     //新增订单
     @Options(useGeneratedKeys = true, keyProperty = "id")
@@ -29,4 +31,8 @@ public interface OrderMapper {
      * @param orders
      */
     void update(Orders orders);
+
+    List<Orders> select(Orders ordersSelect);
+
+    Orders selectById(long id);
 }
