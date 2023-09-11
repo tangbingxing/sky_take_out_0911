@@ -1,5 +1,6 @@
 package com.sky.mapper;
 
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -35,6 +36,22 @@ public interface OrderMapper {
     List<Orders> select(Orders ordersSelect);
 
     Orders selectById(long id);
+
+    /**
+     * 根据状态统计订单数量
+     * @param status 状态
+     * @return
+     */
+    @Select("select count(*) from orders where status = #{status}")
+    Integer selectCount(Integer status);
+
+
+    /**
+     * 根据条件查询订单
+     * @param ordersPageQueryDTO
+     * @return List<Orders>
+     */
+    List<Orders> pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
 
     /**
      * 查询订单详情
