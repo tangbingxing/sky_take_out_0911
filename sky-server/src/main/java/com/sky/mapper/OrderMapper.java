@@ -35,4 +35,10 @@ public interface OrderMapper {
     List<Orders> select(Orders ordersSelect);
 
     Orders selectById(long id);
+    /**
+     * 根据id查询订单
+     * @param id
+     */
+    @Select("select * from orders where id=#{id}")
+    Orders getById(Long id);
 }

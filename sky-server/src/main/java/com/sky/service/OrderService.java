@@ -33,4 +33,19 @@ public interface OrderService {
     void cancel(long id);
 
     void repetition(long id);
+
+
+    /**
+     * 完成订单
+     *
+     * @param id
+     */
+    void complete(Long id);
+
+    /**
+     * 派送订单
+     *
+     * @param id
+     */
+    void delivery(Long id);
 }

@@ -53,6 +53,11 @@ sky:
     # 设置前端传递过来的令牌名称
     user-token-name: authentication
 
+  shop:
+    address: 北京市海淀区上地十街10号
+  baidu:
+    ak: Gi59bDFGK8bwMP5Gyk20EUh8lVR1fw95
+
   alioss:
     endpoint: ${sky.alioss.endpoint}
     access-key-id: ${sky.alioss.access-key-id}
