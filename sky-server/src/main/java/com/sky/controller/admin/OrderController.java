@@ -55,10 +55,10 @@ public class OrderController {
      * @return Result<OrderStatisticsVO>
      */
     @ApiOperation("各个状态的订单数量统计")
-    @GetMapping("statistics")
+    @GetMapping("/statistics")
     public Result<OrderStatisticsVO> statistics() {
         OrderStatisticsVO orderStatisticsVO = orderService.statistics();
-        return Result.success();
+        return Result.success(orderStatisticsVO);
     }
 
 

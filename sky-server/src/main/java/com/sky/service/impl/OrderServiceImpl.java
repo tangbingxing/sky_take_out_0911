@@ -340,8 +340,6 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.update(orders);
     }
 
-
-
     /**
      * 生成订单号
      *
@@ -491,9 +489,9 @@ public class OrderServiceImpl implements OrderService {
     public PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
         //使用分页插件设置分页参数
         PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
-
         //根据条件查询订单
         List<Orders> ordersList = orderMapper.pageQuery(ordersPageQueryDTO);
+        Page<Orders> p = (Page) ordersList;
         List<OrderVO> orderVOList = new ArrayList<>();
         //根据订单查询订单详情
         ordersList.forEach(
@@ -516,8 +514,6 @@ public class OrderServiceImpl implements OrderService {
                     orderVOList.add(orderVO);
                 }
         );
-        Page<List<OrderVO>> p = (Page) orderVOList;
-
-        return new PageResult(p.getTotal(),p.getResult());
+        return new PageResult(p.getTotal(),orderVOList);
     }
 }
