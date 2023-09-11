@@ -1,5 +1,12 @@
 package com.sky.controller.admin;
 
+import com.sky.dto.OrdersPageQueryDTO;
+import com.sky.result.PageResult;
+import com.sky.result.Result;
+import com.sky.service.OrderService;
+import com.sky.vo.OrderDetailVO;
+import com.sky.vo.OrderStatisticsVO;
+import com.sky.vo.OrderVO;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
 import com.sky.dto.OrdersCancelDTO;
@@ -14,6 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,9 +31,47 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController("adminOrderController")
 @RequestMapping("/admin/order")
-@Api(tags = "订单管理接口")
+@Api("订单管理接口")
 @Slf4j
 public class OrderController {
+    @Autowired
+    private OrderService orderService;
+
+    /**
+     * 查询订单详情
+     * @param id 订单id
+     * @return Result<OrderVO>
+     */
+    @ApiOperation("查询订单详情")
+    @GetMapping("/details/{id}")
+    public Result<OrderVO> orderDetail(@PathVariable long id) {
+        OrderVO orderVO = orderService.orderDetail(id);
+        return Result.success(orderVO);
+    }
+
+
+    /**
+     * 各个状态的订单数量统计
+     * @return Result<OrderStatisticsVO>
+     */
+    @ApiOperation("各个状态的订单数量统计")
+    @GetMapping("statistics")
+    public Result<OrderStatisticsVO> statistics() {
+        OrderStatisticsVO orderStatisticsVO = orderService.statistics();
+        return Result.success();
+    }
+
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO 订单分页搜索条件
+     * @return Result<PageResult>
+     */
+    @GetMapping("/conditionSearch")
+    public Result<PageResult> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageResult pageResult = orderService.conditionSearch(ordersPageQueryDTO);
+        return Result.success(pageResult);
+    }
     @Autowired
     private OrderService orderService;
 
@@ -33,7 +81,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/confirm")
-    @ApiOperation(value = "接单")
+    @ApiOperation("接单")
     public Result confirm(@RequestBody OrdersConfirmDTO ordersConfirmDTO) {
         orderService.confirm(ordersConfirmDTO);
         return Result.success();
@@ -69,7 +117,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/rejection")
-    @ApiOperation(value ="拒单")
+    @ApiOperation("拒单")
     public Result rejection(@RequestBody OrdersRejectionDTO ordersRejectionDTO) throws Exception {
         orderService.rejection(ordersRejectionDTO);
         return Result.success();
@@ -82,7 +130,7 @@ public class OrderController {
      * @throws Exception
      */
     @PutMapping("/cancel")
-    @ApiOperation(value ="取消订单")
+    @ApiOperation("取消订单")
     public Result cancelBy(@RequestBody OrdersCancelDTO ordersCancelDTO) throws Exception {
         orderService.cancelBy(ordersCancelDTO);
         return Result.success();
