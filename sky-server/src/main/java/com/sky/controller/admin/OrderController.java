@@ -3,6 +3,7 @@ package com.sky.controller.admin;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderDetailVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -32,4 +33,17 @@ public class OrderController {
         OrderVO orderVO = orderService.orderDetail(id);
         return Result.success(orderVO);
     }
+
+
+    /**
+     * 各个状态的订单数量统计
+     * @return Result<OrderStatisticsVO>
+     */
+    @ApiOperation("各个状态的订单数量统计")
+    @GetMapping("statistics")
+    public Result<OrderStatisticsVO> statistics() {
+        OrderStatisticsVO orderStatisticsVO = orderService.statistics();
+        return Result.success();
+    }
+
 }

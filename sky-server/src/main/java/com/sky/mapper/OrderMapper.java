@@ -35,4 +35,12 @@ public interface OrderMapper {
     List<Orders> select(Orders ordersSelect);
 
     Orders selectById(long id);
+
+    /**
+     * 根据状态统计订单数量
+     * @param status 状态
+     * @return
+     */
+    @Select("select count(*) from orders where status = #{status}")
+    Integer selectCount(Integer status);
 }

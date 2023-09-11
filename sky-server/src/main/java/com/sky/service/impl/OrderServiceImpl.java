@@ -17,6 +17,7 @@ import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -250,5 +251,25 @@ public class OrderServiceImpl implements OrderService {
     private String getOrderNumber() {
         final String[] split = UUID.randomUUID().toString().split("-");
         return split[0];
+    }
+
+
+    /**
+     * 各个状态的订单数量统计
+     * OrderStatisticsVO
+     * @return OrderStatisticsVO
+     */
+    @Override
+    public OrderStatisticsVO statistics() {
+        //调用Mapper层，查询各状态的订单数量
+        Integer toBeConfirmed = orderMapper.selectCount(Orders.TO_BE_CONFIRMED);
+        Integer confirmed = orderMapper.selectCount(Orders.CONFIRMED);
+        Integer deliveryInProgress = orderMapper.selectCount(Orders.DELIVERY_IN_PROGRESS);
+        //构造OrderStatisticsVO对象，将查询到的结果赋值过去并返回
+        return OrderStatisticsVO.builder()
+                .toBeConfirmed(toBeConfirmed)
+                .confirmed(confirmed)
+                .deliveryInProgress(deliveryInProgress)
+                .build();
     }
 }
