@@ -72,8 +72,6 @@ public class OrderController {
         PageResult pageResult = orderService.conditionSearch(ordersPageQueryDTO);
         return Result.success(pageResult);
     }
-    @Autowired
-    private OrderService orderService;
 
     /**
      * 接单

@@ -54,9 +54,9 @@ sky:
     user-token-name: authentication
 
   shop:
-    address: 北京市海淀区上地十街10号
+    address:  ${sky.shop.address}
   baidu:
-    ak: Gi59bDFGK8bwMP5Gyk20EUh8lVR1fw95
+    ak: ${sky.baidu.ak}
 
   alioss:
     endpoint: ${sky.alioss.endpoint}
