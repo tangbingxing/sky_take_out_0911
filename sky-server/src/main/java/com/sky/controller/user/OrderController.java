@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @Api(tags = "C端-订单相关接口")
 @Slf4j
 @RequestMapping("/user/order")
-@RestController
+@RestController("userOrderController")
 public class OrderController {
     @Autowired
     private OrderService orderService;
