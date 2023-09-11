@@ -9,6 +9,7 @@ import com.sky.service.OrderService;
 import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -59,9 +60,9 @@ public class OrderController {
     }
     @ApiOperation("查询订单详情")
     @GetMapping("/orderDetail/{id}")
-    public Result<OrderDetailVO> orderDetail(@PathVariable long id) {
-        OrderDetailVO orderDetailVO = orderService.orderDetail(id);
-        return Result.success(orderDetailVO);
+    public Result<OrderVO> orderDetail(@PathVariable long id) {
+        OrderVO orderVO = orderService.orderDetail(id);
+        return Result.success(orderVO);
     }
     @PutMapping("/cancel/{id}")
     @ApiOperation("取消订单")

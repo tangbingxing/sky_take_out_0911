@@ -18,6 +18,7 @@ import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +54,7 @@ public class OrderServiceImpl implements OrderService {
 
     /**
      * 用户下单
+     *
      * @param ordersSubmitDTO
      * @return
      */
@@ -90,7 +92,7 @@ public class OrderServiceImpl implements OrderService {
         // orders.setCheckoutTime(LocalDateTime.now());
         orders.setPayStatus(Orders.UN_PAID);                            //支付状态
         orders.setPhone(addressBook.getPhone());
-        orders.setAddress(( null == addressBook.getProvinceName() ? "" : addressBook.getProvinceName()) + addressBook.getCityName() + addressBook.getDistrictName() +
+        orders.setAddress((null == addressBook.getProvinceName() ? "" : addressBook.getProvinceName()) + addressBook.getCityName() + addressBook.getDistrictName() +
                 addressBook.getDetail());
         orders.setUserName(user.getName());                             //下单用户名
         orders.setConsignee(addressBook.getConsignee());                //收货人
@@ -113,7 +115,7 @@ public class OrderServiceImpl implements OrderService {
         shoppingCartMapper.deleteByUserId(userId);
 
         //5.封装VO对象并返回
-        return  OrderSubmitVO.builder()
+        return OrderSubmitVO.builder()
                 .id(orders.getId())
                 .orderTime(orders.getOrderTime())
                 .orderNumber(orders.getNumber())
@@ -207,13 +209,15 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderDetailVO orderDetail(long id) {
+    public OrderVO orderDetail(long id) {
         final Orders orders = orderMapper.selectById(id);
+
         List<OrderDetail> orderDetails = orderDetailMapper.selectByOrderId(id);
-        OrderDetailVO orderDetailVO = OrderDetailVO.builder()
-                .orderDetailList(orderDetails).build();
-        BeanUtils.copyProperties(orders, orderDetailVO);
-        return orderDetailVO;
+
+        OrderVO orderVO = new OrderVO();
+        BeanUtils.copyProperties(orders, orderVO);
+        orderVO.setOrderDetailList(orderDetails);
+        return orderVO;
     }
 
     @Override
@@ -242,6 +246,7 @@ public class OrderServiceImpl implements OrderService {
             orderDetailMapper.insert(orderDetail);
         }
     }
+
     /**
      * 生成订单号
      *

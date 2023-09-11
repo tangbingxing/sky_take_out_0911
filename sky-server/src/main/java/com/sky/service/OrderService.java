@@ -7,6 +7,7 @@ import com.sky.result.PageResult;
 import com.sky.vo.OrderDetailVO;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 
 public interface OrderService {
     //用户下单
@@ -27,7 +28,7 @@ public interface OrderService {
 
     PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
 
-    OrderDetailVO orderDetail(long id);
+    OrderVO orderDetail(long id);
 
     void cancel(long id);
 
