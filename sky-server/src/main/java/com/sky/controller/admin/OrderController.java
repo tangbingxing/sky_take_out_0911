@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController("adminOrderController")
 @RequestMapping("/admin/order")
-@Api("订单管理接口")
+@Api(tags = "订单管理接口")
 @Slf4j
 public class OrderController {
     @Autowired
@@ -33,7 +33,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/confirm")
-    @ApiOperation("接单")
+    @ApiOperation(value = "接单")
     public Result confirm(@RequestBody OrdersConfirmDTO ordersConfirmDTO) {
         orderService.confirm(ordersConfirmDTO);
         return Result.success();
@@ -45,7 +45,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/complete/{id}")
-    @ApiOperation("完成订单")
+    @ApiOperation(value ="完成订单")
     public Result complete(@PathVariable("id") Long id) {
         orderService.complete(id);
         return Result.success();
@@ -57,7 +57,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/delivery/{id}")
-    @ApiOperation("派送订单")
+    @ApiOperation(value ="派送订单")
     public Result delivery(@PathVariable("id") Long id) {
         orderService.delivery(id);
         return Result.success();
@@ -69,7 +69,7 @@ public class OrderController {
      * @return
      */
     @PutMapping("/rejection")
-    @ApiOperation("拒单")
+    @ApiOperation(value ="拒单")
     public Result rejection(@RequestBody OrdersRejectionDTO ordersRejectionDTO) throws Exception {
         orderService.rejection(ordersRejectionDTO);
         return Result.success();
@@ -82,7 +82,7 @@ public class OrderController {
      * @throws Exception
      */
     @PutMapping("/cancel")
-    @ApiOperation("取消订单")
+    @ApiOperation(value ="取消订单")
     public Result cancelBy(@RequestBody OrdersCancelDTO ordersCancelDTO) throws Exception {
         orderService.cancelBy(ordersCancelDTO);
         return Result.success();
