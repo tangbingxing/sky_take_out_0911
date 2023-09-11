@@ -39,4 +39,11 @@ public interface OrderService {
      * @return OrderStatisticsVO
      */
     OrderStatisticsVO statistics();
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO 订单分页搜索条件
+     * @return PageResult
+     */
+    PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }

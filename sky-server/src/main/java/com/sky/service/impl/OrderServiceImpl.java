@@ -15,10 +15,7 @@ import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
-import com.sky.vo.OrderDetailVO;
-import com.sky.vo.OrderPaymentVO;
-import com.sky.vo.OrderStatisticsVO;
-import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +26,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -271,5 +269,44 @@ public class OrderServiceImpl implements OrderService {
                 .confirmed(confirmed)
                 .deliveryInProgress(deliveryInProgress)
                 .build();
+    }
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO 订单分页搜索条件
+     * @return PageResult
+     */
+    @Override
+    public PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //使用分页插件设置分页参数
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+
+        //根据条件查询订单
+        List<Orders> ordersList = orderMapper.pageQuery(ordersPageQueryDTO);
+        List<OrderVO> orderVOList = new ArrayList<>();
+        //根据订单查询订单详情
+        ordersList.forEach(
+                orders -> {
+                    // 查询订单详情
+                    List<OrderDetail> orderDetails = orderDetailMapper.selectByOrderId(orders.getId());
+                    //将订单详情拼接为为字符串 格式为 菜名/套餐名*数量;
+                    List<String> details = orderDetails.stream().map(orderDetail -> orderDetail.getName() + "*" + orderDetail.getNumber()).collect(Collectors.toList());
+                    //将所有菜品详情拼接到一起
+                    String detail = String.join(" ",details);
+                    //创建一个VO对象
+                    OrderVO orderVO = new OrderVO();
+                    //将单个订单封装到单个VO对象中
+                    BeanUtils.copyProperties(orders,orderVO);
+                    //将订单详情封装到VO中
+                    orderVO.setOrderDetailList(orderDetails);
+                    //将所有菜品详情封装到VO对象中
+                    orderVO.setOrderDishes(detail);
+                    //将单个VO对象加入到集合中
+                    orderVOList.add(orderVO);
+                }
+        );
+        Page<List<OrderVO>> p = (Page) orderVOList;
+
+        return new PageResult(p.getTotal(),p.getResult());
     }
 }

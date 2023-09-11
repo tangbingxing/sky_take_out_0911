@@ -114,5 +114,20 @@
 
     </select>
 
+    <!--List<Orders>-->
+    <select id="pageQuery" resultType="com.sky.entity.Orders">
+        select * from orders
+            <where>
+                <if test="beginTime != null and endTime != null">order_time between #{beginTime} and #{endTime}</if>
+                <if test="number != null">and number = #{number} </if>
+                <if test="phone != null">and phone = #{phone} </if>
+                <if test="status != null">and status = #{status}</if>
+            </where>
+
+
+
+
+    </select>
+
 
 </mapper>
